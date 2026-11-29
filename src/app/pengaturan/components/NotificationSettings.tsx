@@ -16,7 +16,6 @@ export default function NotificationSettings({ prefs, onChange }: Props) {
   const items = [
     { key: 'notifWorkshop', title: 'Workshop baru', text: 'Saat ada pendaftaran atau perubahan workshop.' },
     { key: 'notifProduct', title: 'Produk baru', text: 'Saat toko menambah atau mengubah produk.' },
-    { key: 'notifAi', title: 'Hasil verifikasi AI', text: 'Saat ada hasil analisis produk yang perlu diperiksa.' },
   ] as const
 
   return (

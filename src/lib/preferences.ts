@@ -6,7 +6,6 @@ export const DEFAULT_PREFS: Prefs = {
   notifications: true,
   notifWorkshop: true,
   notifProduct: true,
-  notifAi: true,
   language: 'id',
   perPage: '10',
 }

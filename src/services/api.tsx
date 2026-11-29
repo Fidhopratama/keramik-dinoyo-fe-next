@@ -39,7 +39,7 @@ export const logout = () =>
   api.post('/logout')
 
 export const getMe = () =>
-  api.get('/me')
+  api.get('/me', { timeout: 10000 })
 
 // Dashboard
 export const getDashboard = () =>
@@ -134,9 +134,6 @@ export const deleteReview = (id) =>
 // AI
 export const ceramicFinder = (data) =>
   api.post('/ai/ceramic-finder', data)
-
-export const getAiAnalysisResults = () =>
-  api.get('/ai/analysis-results')
 
 export const createCloudinaryUploadSignature = () =>
   api.post('/uploads/cloudinary-signature')

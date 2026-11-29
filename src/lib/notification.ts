@@ -10,7 +10,6 @@ export const MENU_OF: Record<NoticeKind, string> = {
   shop: 'Toko',
   product: 'Produk',
   workshop: 'Workshop',
-  ai: 'Verifikasi AI',
 }
 
 // Ambil daftar dari berbagai bentuk balasan API.
@@ -55,13 +54,11 @@ export function collectNotifications(
   shops: any[],
   products: any[],
   workshops: any[],
-  analyses: any[],
 ): AppNotification[] {
   return [
     ...build('shop', shops, 'Toko baru terdaftar', (x) => x?.name || 'Toko'),
     ...build('product', products, 'Produk baru ditambahkan', (x) => x?.name || 'Produk'),
     ...build('workshop', workshops, 'Workshop baru', (x) => x?.title || x?.name || 'Workshop'),
-    ...build('ai', analyses, 'Analisis AI selesai', (x) => x?.product?.name || x?.product_name || 'Hasil analisis'),
   ]
     .sort((a, b) => b.time - a.time)
     .slice(0, 8)
@@ -74,7 +71,6 @@ export function filterByPrefs(items: AppNotification[], prefs: Prefs): AppNotifi
   return items.filter((item) => {
     if (item.kind === 'workshop') return prefs.notifWorkshop
     if (item.kind === 'product') return prefs.notifProduct
-    if (item.kind === 'ai') return prefs.notifAi
     return true
   })
 }

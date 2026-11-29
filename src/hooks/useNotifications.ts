@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useState } from 'react'
 
 import {
-  getAiAnalysisResults,
   getProducts,
   getShops,
   getWorkshops,
@@ -29,7 +28,6 @@ export default function useNotifications() {
       getShops(),
       getProducts(),
       getWorkshops(),
-      getAiAnalysisResults(),
     ])
 
     const pick = (index: number) => {
@@ -37,7 +35,7 @@ export default function useNotifications() {
       return result.status === 'fulfilled' ? listOf(result.value) : []
     }
 
-    setItems(collectNotifications(pick(0), pick(1), pick(2), pick(3)))
+    setItems(collectNotifications(pick(0), pick(1), pick(2)))
     setPrefs(loadPrefs())
     setReadIds(readReadIds())
   }, [])

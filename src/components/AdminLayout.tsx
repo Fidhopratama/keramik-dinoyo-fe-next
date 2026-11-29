@@ -15,7 +15,6 @@ const titleMap: Record<string, string> = {
   '/toko': 'Toko',
   '/produk': 'Produk',
   '/workshop': 'Workshop',
-  '/verifikasi-ai': 'Verifikasi AI',
   '/pengaturan': 'Pengaturan',
   '/profil': 'Profil Admin',
   '/ganti-password': 'Ganti Password',
@@ -26,7 +25,6 @@ const routes: Record<string, string> = {
   Toko: '/toko',
   Produk: '/produk',
   Workshop: '/workshop',
-  'Verifikasi AI': '/verifikasi-ai',
   Pengaturan: '/pengaturan',
   'Profil Admin': '/profil',
   'Ganti Password': '/ganti-password',
@@ -54,7 +52,7 @@ function AdminLayout({ children }: { children: ReactNode }) {
 
       const redirectToLogin = () => {
         const next = encodeURIComponent(pathname)
-        router.replace(`/login?next=${next}`)
+        window.location.replace(`/login?next=${next}`)
       }
 
       try {

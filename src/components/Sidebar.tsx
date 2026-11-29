@@ -6,7 +6,6 @@ import {
   Package,
   Shapes,
   Settings,
-  Sparkles,
   Store,
 } from 'lucide-react'
 import { usePathname, useRouter } from 'next/navigation'
@@ -16,7 +15,6 @@ const menuItems = [
   { label: 'Toko', path: '/toko', icon: Store },
   { label: 'Produk', path: '/produk', icon: Package },
   { label: 'Workshop', path: '/workshop', icon: Shapes },
-  { label: 'Verifikasi AI', path: '/verifikasi-ai', icon: Sparkles },
 ]
 
 const settingsPaths = ['/pengaturan', '/profil', '/ganti-password']

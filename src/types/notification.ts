@@ -1,4 +1,4 @@
-export type NoticeKind = 'shop' | 'product' | 'workshop' | 'ai'
+export type NoticeKind = 'shop' | 'product' | 'workshop'
 
 export type AppNotification = {
   id: string

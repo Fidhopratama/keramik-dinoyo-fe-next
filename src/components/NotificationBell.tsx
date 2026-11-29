@@ -1,13 +1,13 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { Bell, Check, Package, Shapes, Sparkles, Store } from 'lucide-react'
+import { Bell, Check, Package, Shapes, Store } from 'lucide-react'
 
 import useNotifications from '../hooks/useNotifications'
 import { MENU_OF, timeAgo } from '../lib/notification'
 import type { AppNotification } from '../types/notification'
 
-const ICON = { shop: Store, product: Package, workshop: Shapes, ai: Sparkles }
+const ICON = { shop: Store, product: Package, workshop: Shapes }
 
 const css = `
 .nb { position: relative; }

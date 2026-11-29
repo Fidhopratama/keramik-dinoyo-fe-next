@@ -6,7 +6,6 @@ import Link from 'next/link'
 import {
   ArrowRight,
   CalendarDays,
-  Check,
   ChevronDown,
   ChevronRight,
   Shapes,
@@ -15,7 +14,7 @@ import {
 } from 'lucide-react'
 
 import AdminLayout from '../../components/AdminLayout'
-import api, { getAiAnalysisResults, getShops } from '../../services/api'
+import api, { getShops } from '../../services/api'
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL?.replace(/\/api\/?$/, '') ||
@@ -69,20 +68,6 @@ function trendLabel(value: unknown) {
   return `${value > 0 ? '+' : ''}${value}%`
 }
 
-function toList(response: any): any[] {
-  const body = response?.data?.data ?? response?.data
-  if (Array.isArray(body)) return body
-  if (Array.isArray(body?.items)) return body.items
-  return []
-}
-
-function aiLabel(item: any) {
-  const raw = String(item?.status ?? item?.verdict ?? '').toLowerCase()
-  if (/(approve|valid|lolos|sesuai|success|verified|asli|selesai|ok)/.test(raw)) return 'Lolos'
-  if (/(reject|tolak|gagal|invalid|fail|palsu|error)/.test(raw)) return 'Perlu dicek'
-  return 'Menunggu'
-}
-
 function ShopThumb({ image, name }: { image?: string | null; name?: string }) {
   const [stage, setStage] = useState(0)
   const sources = [
@@ -112,7 +97,7 @@ const css = `
 .d-title { margin: 0; font-size: 30px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; }
 .d-sub { margin: 6px 0 0; color: #8b827b; font-size: 15px; }
 .d-date { display: inline-flex; align-items: center; gap: 10px; padding: 11px 16px; border: 1px solid #ece6df; border-radius: 12px; background: #fff; color: #4a423d; font-size: 15px; white-space: nowrap; }
-.d-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.d-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 .d-stat { display: flex; flex-direction: column; padding: 22px 24px; border: 1px solid #ece6df; border-radius: 20px; background: #fff; color: inherit; text-decoration: none; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
 .d-stat:hover { border-color: #e3c3ab; box-shadow: 0 6px 18px rgba(46, 39, 34, 0.06); }
 .d-stat-top { display: flex; align-items: center; justify-content: space-between; }
@@ -121,7 +106,7 @@ const css = `
 .d-stat-value { margin-top: 26px; font-size: 36px; line-height: 1; font-weight: 700; }
 .d-stat-title { margin-top: 12px; font-size: 17px; font-weight: 600; }
 .d-stat-note { margin-top: 4px; color: #a59c95; font-size: 14px; }
-.d-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 24px; align-items: stretch; }
+.d-grid { display: grid; grid-template-columns: 1fr; gap: 24px; align-items: stretch; }
 .d-card { display: flex; flex-direction: column; padding: 28px; border: 1px solid #ece6df; border-radius: 20px; background: #fff; }
 .d-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
 .d-card-head h3 { margin: 0; font-size: 20px; font-weight: 700; }
@@ -146,14 +131,6 @@ const css = `
 .d-bar { width: min(38px, 60%); min-height: 4px; border-radius: 5px 5px 0 0; background: #dc9468; transition: height 0.3s ease, background 0.2s ease; }
 .d-bar:hover { background: #c97b4a; }
 .d-bar-item > span { color: #a59c95; font-size: 13px; }
-.d-ai-item { display: flex; align-items: center; gap: 16px; margin-top: 26px; }
-.d-ai-icon { display: flex; flex-shrink: 0; align-items: center; justify-content: center; width: 50px; height: 50px; border-radius: 14px; background: #fbeee4; color: #d27a45; }
-.d-ai-text { flex: 1; min-width: 0; }
-.d-ai-text strong { display: block; overflow: hidden; font-size: 18px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
-.d-ai-text span { display: block; margin-top: 3px; overflow: hidden; color: #8b827b; font-size: 15px; text-overflow: ellipsis; white-space: nowrap; }
-.d-badge { flex-shrink: 0; padding: 6px 14px; border: 1px solid #f3dcb8; border-radius: 8px; background: #fff4e3; color: #b9722b; font-size: 14px; }
-.d-badge.good { border-color: #cfe8d7; background: #e8f5ec; color: #237a45; }
-.d-badge.bad { border-color: #f3cfcb; background: #fdecec; color: #b42318; }
 .d-shops { display: flex; flex-direction: column; gap: 14px; margin-top: 24px; }
 .d-shop { display: flex; align-items: center; gap: 18px; padding: 16px 20px; border: 1px solid #ece6df; border-radius: 16px; background: #fff; color: inherit; text-decoration: none; transition: border-color 0.15s ease, background 0.15s ease; }
 .d-shop:hover { border-color: #e3c3ab; background: #fdfbf9; }
@@ -177,7 +154,6 @@ const css = `
 function Dashboard() {
   const [dashboard, setDashboard] = useState<any>(null)
   const [shops, setShops] = useState<any[]>([])
-  const [aiList, setAiList] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [period, setPeriod] = useState(6)
@@ -199,10 +175,9 @@ function Dashboard() {
         setLoading(true)
         setError('')
 
-        const [dash, shopRes, aiRes] = await Promise.all([
+        const [dash, shopRes] = await Promise.all([
           api.get('/dashboard'),
           getShops(),
-          getAiAnalysisResults().catch(() => null),
         ])
         if (cancelled) return
 
@@ -211,7 +186,6 @@ function Dashboard() {
         const all = shopRes.data?.data || []
 
         setDashboard(data)
-        setAiList(toList(aiRes))
 
         if (Array.isArray(recent) && recent.length > 0) {
           setShops(recent.slice(0, 3))
@@ -272,13 +246,10 @@ function Dashboard() {
   }
 
   const s = dashboard?.statistics || {}
-  const totalAi = s.total_ai_verifications ?? s.ai_verifications ?? aiList.length
-
   const cards = [
     { title: 'Total Toko', note: 'Toko aktif', href: '/toko', value: s.total_shops ?? s.shops ?? shops.length, trend: trendLabel(s.total_shops_growth), Icon: Store },
     { title: 'Total Produk', note: 'Produk terdaftar', href: '/produk', value: s.total_products ?? s.products ?? 0, trend: trendLabel(s.total_products_growth), Icon: Sparkles },
     { title: 'Workshop', note: 'Workshop tersedia', href: '/workshop', value: s.total_workshops ?? s.workshops ?? 0, trend: trendLabel(s.total_workshops_growth), Icon: Shapes },
-    { title: 'Verifikasi AI', note: 'Data pemeriksaan', href: '/verifikasi-ai', value: totalAi, trend: trendLabel(s.total_ai_verifications_growth), Icon: Check },
   ]
 
   const apiActivity = dashboard?.monthly_activity
@@ -295,15 +266,6 @@ function Dashboard() {
     height: Math.round(((Number(i.value) || 0) / niceMax) * 100),
   }))
   const periodLabel = periods.find((p) => p.value === period)?.label || '6 Bulan'
-
-  const aiSorted = [...aiList].sort((a, b) => {
-    const ta = new Date(a?.created_at ?? 0).getTime() || 0
-    const tb = new Date(b?.created_at ?? 0).getTime() || 0
-    return tb - ta
-  })
-  const latestAi = aiSorted[0] ?? (Array.isArray(dashboard?.recent_ai_analyses) ? dashboard.recent_ai_analyses[0] : null)
-  const aiBadge = latestAi ? aiLabel(latestAi) : 'Menunggu'
-  const aiBadgeClass = aiBadge === 'Lolos' ? 'good' : aiBadge === 'Perlu dicek' ? 'bad' : ''
 
   const today = now.toLocaleDateString('id-ID', {
     weekday: 'long',
@@ -393,34 +355,6 @@ function Dashboard() {
             </div>
           </section>
 
-          <section className="d-card">
-            <div className="d-card-head">
-              <div>
-                <h3>Verifikasi AI</h3>
-                <p>Status pemeriksaan terbaru</p>
-              </div>
-              <Link href="/verifikasi-ai" className="d-link">
-                Lihat semua <ArrowRight size={16} aria-hidden="true" />
-              </Link>
-            </div>
-
-            <div className="d-ai-item">
-              <div className="d-ai-icon"><Sparkles size={22} aria-hidden="true" /></div>
-              <div className="d-ai-text">
-                <strong>
-                  {latestAi
-                    ? latestAi.product?.name || latestAi.product_name || latestAi.title || 'Hasil analisis'
-                    : 'Belum ada pemeriksaan'}
-                </strong>
-                <span>
-                  {latestAi
-                    ? latestAi.summary || latestAi.analysis || 'Hasil analisis AI'
-                    : 'Belum ada hasil analisis AI'}
-                </span>
-              </div>
-              <span className={`d-badge ${aiBadgeClass}`}>{aiBadge}</span>
-            </div>
-          </section>
         </div>
 
         <section className="d-card">

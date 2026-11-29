@@ -1,5 +1,5 @@
 import { API_ORIGIN } from './common'
-import type { ActivityItem, AiStatus } from '../types/dashboard'
+import type { ActivityItem } from '../types/dashboard'
 
 export const localShopImages: Record<string, string> = {
   'Keramik Brawijaya': '/images/keramik-brawijaya.jpg',
@@ -47,27 +47,3 @@ export function makeSampleActivity(): ActivityItem[] {
   })
 }
 
-export function aiStatus(item: any): AiStatus {
-  const raw = String(item?.status ?? item?.verdict ?? '').toLowerCase()
-
-  if (/(approve|valid|lolos|sesuai|success|verified|asli|selesai|ok)/.test(raw)) {
-    return { label: 'Lolos', tone: 'good' }
-  }
-
-  if (/(reject|tolak|gagal|invalid|fail|palsu|error)/.test(raw)) {
-    return { label: 'Perlu dicek', tone: 'bad' }
-  }
-
-  return { label: 'Menunggu', tone: '' }
-}
-
-// Hasil analisis terbaru: dari daftar AI, atau cadangan dari data dashboard.
-export function pickLatestAi(list: any[], fallback?: any): any | null {
-  const sorted = [...list].sort(
-    (a, b) =>
-      (new Date(b?.created_at ?? 0).getTime() || 0) -
-      (new Date(a?.created_at ?? 0).getTime() || 0),
-  )
-
-  return sorted[0] ?? (Array.isArray(fallback) ? fallback[0] : null) ?? null
-}
