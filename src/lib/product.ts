@@ -1,5 +1,54 @@
 import { API_ORIGIN, validateImageFile } from './common'
-import type { Product, ProductForm } from '../types/product'
+import type {
+  Product,
+  ProductForm,
+  ProductPagination,
+} from '../types/product'
+
+type ApiRecord = Record<string, unknown>
+
+function isRecord(value: unknown): value is ApiRecord {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function toPositiveInteger(value: unknown, fallback: number): number {
+  const parsed = Number(value)
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : fallback
+}
+
+export function parseProductsResponse(
+  response: unknown,
+  requestedPage: number,
+  requestedLimit: number,
+): { products: Product[]; pagination: ProductPagination } {
+  const body = isRecord(response) ? response : {}
+  const nestedBody = isRecord(body.data) ? body.data : null
+  const productRows = Array.isArray(body.data)
+    ? body.data
+    : Array.isArray(nestedBody?.data)
+      ? nestedBody.data
+      : []
+  const rawPagination = isRecord(body.pagination)
+    ? body.pagination
+    : isRecord(nestedBody?.pagination)
+      ? nestedBody.pagination
+      : {}
+  const limit = toPositiveInteger(rawPagination.limit, requestedLimit)
+  const total = Math.max(0, Number(rawPagination.total ?? productRows.length))
+
+  return {
+    products: productRows as Product[],
+    pagination: {
+      total,
+      page: toPositiveInteger(rawPagination.page, requestedPage),
+      limit,
+      totalPages: toPositiveInteger(
+        rawPagination.totalPages,
+        Math.ceil(total / limit),
+      ),
+    },
+  }
+}
 
 export function getProductImage(product?: Product | null) {
   const image = product?.image_url || product?.image

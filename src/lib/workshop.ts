@@ -1,3 +1,4 @@
+
 import { API_ORIGIN, validateDetailedAddress, validateImageFile } from './common'
 import type { Workshop, WorkshopFormData } from '../types/workshop'
 
@@ -11,6 +12,7 @@ export const initialForm: WorkshopFormData = {
   title: '',
   description: '',
   instructor: '',
+  whatsapp: '',
   date: '',
   start_time: '',
   end_time: '',
@@ -111,6 +113,7 @@ export function formFromWorkshop(
       title: workshop.title || '',
       description: workshop.description || '',
       instructor: workshop.instructor || '',
+      whatsapp: workshop.whatsapp || '',
       date: workshop.date ? String(workshop.date).substring(0, 10) : '',
       start_time: workshop.start_time
         ? String(workshop.start_time).substring(0, 5)
@@ -155,6 +158,7 @@ export function buildWorkshopPayload(
     title: form.title.trim(),
     description: form.description.trim(),
     instructor: form.instructor.trim(),
+    whatsapp: form.whatsapp.trim(),
     date: form.date,
     start_time: form.start_time,
     end_time: form.end_time,

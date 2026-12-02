@@ -4,7 +4,6 @@ import { Suspense, useEffect, useState } from 'react'
 import type { ChangeEvent, FormEvent } from 'react'
 
 import AdminLayout from '../../components/AdminLayout'
-import Pagination from '../../components/Pagination'
 import useProducts from '../../hooks/useProducts'
 import useListQuery from '../../hooks/useListQuery'
 import usePreferences from '../../hooks/usePreferences'
@@ -18,6 +17,7 @@ import DeleteConfirm from './components/DeleteConfirm'
 import ProductFormModal from './components/ProductFormModal'
 import ProductGrid from './components/ProductGrid'
 import ProductHeader from './components/ProductHeader'
+import ProductPagination from './components/ProductPagination'
 import ProductStyles from './components/ProductStyles'
 import ProductToolbar from './components/ProductToolbar'
 
@@ -28,8 +28,8 @@ function ProdukPageContent() {
   const pageSize = Math.max(1, Number(prefs.perPage) || 10)
   const {
     products,
+    pagination,
     shops,
-    totalProducts,
     loading,
     saving,
     deletingId,
@@ -48,12 +48,9 @@ function ProdukPageContent() {
     pageSize,
   })
 
-  const totalPages = Math.ceil(totalProducts / pageSize)
-  const currentPage = Math.min(listQuery.page, Math.max(totalPages, 1))
-
   useEffect(() => {
-    if (page !== currentPage) setPage(currentPage)
-  }, [page, setPage, currentPage])
+    if (!loading && page !== pagination.page) setPage(pagination.page)
+  }, [loading, page, setPage, pagination.page])
 
   const [showForm, setShowForm] = useState(false)
   const [editing, setEditing] = useState<Product | null>(null)
@@ -154,7 +151,9 @@ function ProdukPageContent() {
           products={products}
           loading={loading}
           emptyMessage={
-            totalProducts > 0 || listQuery.query || listQuery.status !== 'all'
+            pagination.total > 0 ||
+            listQuery.query ||
+            listQuery.status !== 'all'
               ? 'Coba ubah kata kunci atau filter status.'
               : undefined
           }
@@ -163,14 +162,12 @@ function ProdukPageContent() {
           onEdit={openEditForm}
           onDelete={setDeleteTarget}
         />
-        {!loading && (
-          <Pagination
-            page={currentPage}
-            pageSize={pageSize}
-            totalItems={totalProducts}
-            onPageChange={listQuery.setPage}
-          />
-        )}
+
+        <ProductPagination
+          pagination={pagination}
+          loading={loading}
+          onPageChange={listQuery.setPage}
+        />
 
         {showForm && (
           <ProductFormModal

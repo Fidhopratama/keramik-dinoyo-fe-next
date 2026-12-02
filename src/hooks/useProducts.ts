@@ -12,8 +12,17 @@ import {
 import { getMessage } from '../lib/common'
 import { uploadImageToCloudinary } from '../lib/imageUpload'
 import type { ImageUploadPhase } from '../lib/imageUpload'
-import { buildProductPayload, getFormMessage } from '../lib/product'
-import type { Product, ProductForm, Shop } from '../types/product'
+import {
+  buildProductPayload,
+  getFormMessage,
+  parseProductsResponse,
+} from '../lib/product'
+import type {
+  Product,
+  ProductForm,
+  ProductPagination,
+  Shop,
+} from '../types/product'
 
 type ProductListQuery = {
   query: string
@@ -26,8 +35,13 @@ type ProductListQuery = {
 export default function useProducts(listQuery: ProductListQuery) {
   const { query, status, sort, page, pageSize } = listQuery
   const [products, setProducts] = useState<Product[]>([])
+  const [pagination, setPagination] = useState<ProductPagination>({
+    total: 0,
+    page: 1,
+    limit: pageSize,
+    totalPages: 0,
+  })
   const [shops, setShops] = useState<Shop[]>([])
-  const [totalProducts, setTotalProducts] = useState(0)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [deletingId, setDeletingId] = useState<number | string | null>(null)
@@ -38,7 +52,7 @@ export default function useProducts(listQuery: ProductListQuery) {
   const [imageUploadMessage, setImageUploadMessage] = useState('')
   const requestId = useRef(0)
 
-  const fetchData = useCallback(async () => {
+  const fetchData = useCallback(async (requestedPage = page) => {
     const currentRequestId = ++requestId.current
 
     try {
@@ -47,7 +61,7 @@ export default function useProducts(listQuery: ProductListQuery) {
 
       const [productsResponse, shopsResponse] = await Promise.all([
         getProducts({
-          page,
+          page: requestedPage,
           limit: pageSize,
           search: query || undefined,
           status: status === 'all' ? undefined : status,
@@ -57,23 +71,39 @@ export default function useProducts(listQuery: ProductListQuery) {
 
       if (currentRequestId !== requestId.current) return
 
-      const responseProducts =
-        productsResponse.data?.data?.data || productsResponse.data?.data || []
-      const sortedProducts = Array.isArray(responseProducts)
-        ? [...responseProducts]
-        : []
+      let result = parseProductsResponse(
+        productsResponse.data,
+        requestedPage,
+        pageSize,
+      )
 
+      const lastPage = Math.max(1, result.pagination.totalPages)
+      if (requestedPage > lastPage) {
+        const correctedResponse = await getProducts({
+          page: lastPage,
+          limit: pageSize,
+          search: query || undefined,
+          status: status === 'all' ? undefined : status,
+        })
+        result = parseProductsResponse(
+          correctedResponse.data,
+          lastPage,
+          pageSize,
+        )
+      }
+
+      if (currentRequestId !== requestId.current) return
+
+      const sortedProducts = [...result.products]
       if (sort === 'name-asc' || sort === 'name-desc') {
         sortedProducts.sort((left, right) => {
-          const result = left.name.localeCompare(right.name, 'id')
-          return sort === 'name-asc' ? result : -result
+          const comparison = left.name.localeCompare(right.name, 'id')
+          return sort === 'name-asc' ? comparison : -comparison
         })
       }
 
       setProducts(sortedProducts)
-      setTotalProducts(
-        productsResponse.data?.pagination?.total ?? sortedProducts.length,
-      )
+      setPagination(result.pagination)
       setShops(shopsResponse.data?.data || [])
     } catch (err) {
       if (currentRequestId !== requestId.current) return
@@ -153,8 +183,8 @@ export default function useProducts(listQuery: ProductListQuery) {
 
   return {
     products,
+    pagination,
     shops,
-    totalProducts,
     loading,
     saving,
     deletingId,

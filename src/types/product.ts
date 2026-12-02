@@ -19,6 +19,13 @@ export type Product = {
   image_url?: string | null
 }
 
+export type ProductPagination = {
+  total: number
+  page: number
+  limit: number
+  totalPages: number
+}
+
 export type ProductForm = {
   shop_id: string
   category_id: string

@@ -1,3 +1,4 @@
+
 'use client'
 
 import type { ChangeEvent, FormEvent } from 'react'
@@ -49,6 +50,7 @@ export default function WorkshopForm({
     const { name, value } = event.target
     setForm((prev) => ({ ...prev, [name]: value }))
   }
+
   const locationError = form.location.trim()
     ? validateDetailedAddress(form.location, 'Lokasi workshop')
     : ''
@@ -96,6 +98,21 @@ export default function WorkshopForm({
         </div>
 
         <div className="workshop-form-group">
+          <label>Nomor WhatsApp Pengrajin</label>
+          <input
+            type="tel"
+            name="whatsapp"
+            value={form.whatsapp}
+            onChange={handleChange}
+            placeholder="Contoh: 6281234567890"
+            disabled={saving}
+          />
+          <small>Gunakan kode negara 62, tanpa tanda + atau spasi.</small>
+        </div>
+      </div>
+
+      <div className="workshop-form-row">
+        <div className="workshop-form-group">
           <label>Kapasitas</label>
           <input
             type="number"
@@ -107,9 +124,7 @@ export default function WorkshopForm({
             disabled={saving}
           />
         </div>
-      </div>
 
-      <div className="workshop-form-row">
         <div className="workshop-form-group">
           <label>
             Tanggal<span>*</span>
@@ -123,7 +138,9 @@ export default function WorkshopForm({
             disabled={saving}
           />
         </div>
+      </div>
 
+      <div className="workshop-form-row">
         <div className="workshop-form-group">
           <label>
             Status<span>*</span>
@@ -141,9 +158,7 @@ export default function WorkshopForm({
             <option value="cancelled">Dibatalkan</option>
           </select>
         </div>
-      </div>
 
-      <div className="workshop-form-row">
         <div className="workshop-form-group">
           <label>
             Jam Mulai<span>*</span>
@@ -157,7 +172,9 @@ export default function WorkshopForm({
             disabled={saving}
           />
         </div>
+      </div>
 
+      <div className="workshop-form-row">
         <div className="workshop-form-group">
           <label>
             Jam Selesai<span>*</span>
@@ -171,28 +188,34 @@ export default function WorkshopForm({
             disabled={saving}
           />
         </div>
-      </div>
 
-      <div className="workshop-form-group">
-        <label>
-          Lokasi<span>*</span>
-        </label>
-        <input
-          type="text"
-          name="location"
-          value={form.location}
-          onChange={handleChange}
-          placeholder="Lokasi workshop"
-          required
-          disabled={saving}
-          aria-invalid={Boolean(locationError)}
-          aria-describedby={locationError ? 'workshop-location-error' : undefined}
-        />
-        {locationError && (
-          <small id="workshop-location-error" className="workshop-field-error" role="alert">
-            {locationError}
-          </small>
-        )}
+        <div className="workshop-form-group">
+          <label>
+            Lokasi<span>*</span>
+          </label>
+          <input
+            type="text"
+            name="location"
+            value={form.location}
+            onChange={handleChange}
+            placeholder="Lokasi workshop"
+            required
+            disabled={saving}
+            aria-invalid={Boolean(locationError)}
+            aria-describedby={
+              locationError ? 'workshop-location-error' : undefined
+            }
+          />
+          {locationError && (
+            <small
+              id="workshop-location-error"
+              className="workshop-field-error"
+              role="alert"
+            >
+              {locationError}
+            </small>
+          )}
+        </div>
       </div>
 
       <div className="workshop-form-group">
@@ -209,7 +232,11 @@ export default function WorkshopForm({
         />
       </div>
 
-      {error && <div className="workshop-error" role="alert">{error}</div>}
+      {error && (
+        <div className="workshop-error" role="alert">
+          {error}
+        </div>
+      )}
 
       <div className="workshop-modal-actions">
         <button

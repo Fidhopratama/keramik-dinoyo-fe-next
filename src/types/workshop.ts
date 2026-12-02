@@ -1,3 +1,4 @@
+
 export type WorkshopStatus =
   | 'upcoming'
   | 'ongoing'
@@ -9,6 +10,7 @@ export type Workshop = {
   title?: string
   description?: string
   instructor?: string
+  whatsapp?: string | null
   date?: string
   start_time?: string
   end_time?: string
@@ -23,6 +25,7 @@ export type WorkshopFormData = {
   title: string
   description: string
   instructor: string
+  whatsapp: string
   date: string
   start_time: string
   end_time: string
