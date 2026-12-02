@@ -8,6 +8,7 @@ import {
   Settings,
   Store,
 } from 'lucide-react'
+import Image from 'next/image'
 import { usePathname, useRouter } from 'next/navigation'
 
 const menuItems = [
@@ -35,7 +36,14 @@ function Sidebar({ onLogout }: { onLogout?: () => void }) {
     <aside className="sidebar">
       <div className="brand">
         <div className="brand-logo has-image">
-          <img src="/images/logodinoyo.png" alt="Logo Keramik Dinoyo" />
+          <Image
+            src="/images/logodinoyo.png"
+            alt="Logo Keramik Dinoyo"
+            width={117}
+            height={117}
+            sizes="56px"
+            priority
+          />
         </div>
 
         <div>

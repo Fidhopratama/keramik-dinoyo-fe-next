@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
 import { ImagePlus, LoaderCircle, X } from 'lucide-react'
+import Image from 'next/image'
 
 import { validateImageFile } from '../lib/common'
 
@@ -98,7 +99,14 @@ export default function ImageUploadField({
 
       <div className={`image-upload-dropzone${preview ? ' has-preview' : ''}`}>
         {preview ? (
-          <img className="image-upload-preview" src={preview} alt={`Pratinjau ${label.toLowerCase()}`} />
+          <Image
+            className="image-upload-preview"
+            src={preview}
+            alt={`Pratinjau ${label.toLowerCase()}`}
+            width={600}
+            height={400}
+            unoptimized
+          />
         ) : (
           <div className="image-upload-empty">
             <ImagePlus size={28} aria-hidden="true" />

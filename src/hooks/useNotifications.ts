@@ -22,6 +22,7 @@ export default function useNotifications() {
   const [items, setItems] = useState<AppNotification[]>([])
   const [readIds, setReadIds] = useState<string[]>([])
   const [prefs, setPrefs] = useState<Prefs>(DEFAULT_PREFS)
+  const [loading, setLoading] = useState(true)
 
   const load = useCallback(async () => {
     const results = await Promise.allSettled([
@@ -38,6 +39,7 @@ export default function useNotifications() {
     setItems(collectNotifications(pick(0), pick(1), pick(2)))
     setPrefs(loadPrefs())
     setReadIds(readReadIds())
+    setLoading(false)
   }, [])
 
   useEffect(() => {
@@ -59,5 +61,13 @@ export default function useNotifications() {
   // Dipanggil saat lonceng dibuka, supaya perubahan di Pengaturan langsung terbaca.
   const refreshPrefs = () => setPrefs(loadPrefs())
 
-  return { visible, unread, readIds, prefsOn: prefs.notifications, markRead, refreshPrefs }
+  return {
+    visible,
+    unread,
+    readIds,
+    loading,
+    prefsOn: prefs.notifications,
+    markRead,
+    refreshPrefs,
+  }
 }

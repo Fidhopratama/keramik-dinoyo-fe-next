@@ -2,6 +2,7 @@
 
 
 import { useEffect, useRef, useState } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 import {
   ArrowRight,
@@ -14,13 +15,9 @@ import {
 } from 'lucide-react'
 
 import AdminLayout from '../../components/AdminLayout'
+import { API_ORIGIN as API_URL } from '../../lib/config'
+import { isUnoptimized } from '../../lib/image'
 import api, { getShops } from '../../services/api'
-
-const API_URL =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/api\/?$/, '') ||
-  (process.env.NODE_ENV === 'development'
-    ? 'http://127.0.0.1:5050'
-    : 'https://keramik-dinoyo-be-express-production.up.railway.app')
 
 const localShopImages: Record<string, string> = {
   'Keramik Brawijaya': '/images/keramik-brawijaya.jpg',
@@ -79,9 +76,13 @@ function ShopThumb({ image, name }: { image?: string | null; name?: string }) {
   return (
     <div className="d-thumb">
       {src ? (
-        <img
+        <Image
           src={src}
           alt={name || 'Toko keramik'}
+          width={128}
+          height={128}
+          sizes="64px"
+          unoptimized={isUnoptimized(src)}
           onError={() => setStage((v) => v + 1)}
         />
       ) : (

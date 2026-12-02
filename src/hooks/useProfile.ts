@@ -66,7 +66,7 @@ export default function useProfile() {
       await api.put('/me', data)
       show('success', 'Profil berhasil disimpan.')
     } catch {
-      show('success', 'Profil disimpan di perangkat ini. Server belum menerima perubahan.')
+      show('error', 'Perubahan hanya tersimpan di perangkat ini. Server belum menerima perubahan.')
     } finally {
       setSaving(false)
     }

@@ -4,6 +4,8 @@ import { useState } from 'react'
 import type { ChangeEvent, FormEvent } from 'react'
 
 import AdminLayout from '../../components/AdminLayout'
+import NoticeToast from '../../components/NoticeToast'
+import useNotice from '../../hooks/useNotice'
 import useWorkshops from '../../hooks/useWorkshops'
 import {
   filterWorkshops,
@@ -19,6 +21,7 @@ import WorkshopStyles from './components/WorkshopStyles'
 import WorkshopToolbar from './components/WorkshopToolbar'
 
 export default function Workshop() {
+  const { notice, show: showNotice } = useNotice()
   const {
     workshops,
     loading,
@@ -99,9 +102,12 @@ export default function Workshop() {
 
     const result = await save(form, imageFile, editingWorkshop)
 
-    alert(result.message)
+    if (!result.ok) {
+      setFormError(result.message)
+      return
+    }
 
-    if (!result.ok) return
+    showNotice('success', result.message)
 
     setShowModal(false)
     setEditingWorkshop(null)
@@ -124,7 +130,7 @@ export default function Workshop() {
 
     const result = await remove(workshop)
 
-    alert(result.message)
+    showNotice(result.ok ? 'success' : 'error', result.message)
   }
 
   const filteredWorkshops = filterWorkshops(workshops, search, statusFilter)
@@ -161,6 +167,8 @@ export default function Workshop() {
         </div>
 
         {error && <div className="workshop-error">{error}</div>}
+
+        <NoticeToast notice={notice} />
 
         <WorkshopToolbar
           search={search}

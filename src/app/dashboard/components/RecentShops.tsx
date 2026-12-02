@@ -1,10 +1,12 @@
 'use client'
 
 import { useState } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight, ChevronRight, Store } from 'lucide-react'
 
 import { getShopImageUrl, localShopImages } from '../../../lib/dashboard'
+import { isUnoptimized } from '../../../lib/image'
 
 // Foto toko dengan fallback bertahap: foto dari BE -> foto lokal -> ikon.
 function ShopThumb({ image, name }: { image?: string | null; name?: string }) {
@@ -20,9 +22,13 @@ function ShopThumb({ image, name }: { image?: string | null; name?: string }) {
   return (
     <div className="d-thumb">
       {src ? (
-        <img
+        <Image
           src={src}
           alt={name || 'Toko keramik'}
+          width={128}
+          height={128}
+          sizes="64px"
+          unoptimized={isUnoptimized(src)}
           onError={() => setStage((v) => v + 1)}
         />
       ) : (

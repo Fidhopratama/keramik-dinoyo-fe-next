@@ -1,7 +1,9 @@
 'use client'
 
 import { useState } from 'react'
+import Image from 'next/image'
 
+import { isUnoptimized } from '../../../lib/image'
 import { formatPrice, getProductImage } from '../../../lib/product'
 import type { Product } from '../../../types/product'
 
@@ -21,7 +23,15 @@ export default function ProductCard({ product, deleting, onEdit, onDelete }: Pro
     <div className="pr-card">
       <div className="pr-img">
         {image && !failed ? (
-          <img src={image} alt={product.name} onError={() => setFailed(true)} />
+          <Image
+            src={image}
+            alt={product.name}
+            width={640}
+            height={420}
+            sizes="(max-width: 768px) 100vw, 360px"
+            unoptimized={isUnoptimized(image)}
+            onError={() => setFailed(true)}
+          />
         ) : (
           <span>Tidak ada foto</span>
         )}

@@ -7,6 +7,9 @@ import {
   UserRound,
   UsersRound,
 } from 'lucide-react'
+import Image from 'next/image'
+
+import { isUnoptimized } from '../../../lib/image'
 import { formatWorkshopDate, formatWorkshopTime, getWorkshopStatusClass, getWorkshopStatusLabel } from '../../../lib/workshop'
 import type { Workshop } from '../../../types/workshop'
 
@@ -31,9 +34,13 @@ export default function WorkshopCard({
     <div className="workshop-card">
       <div className="workshop-image">
         {imageUrl && (
-          <img
+          <Image
             src={imageUrl}
             alt={workshop.title || 'Workshop'}
+            width={640}
+            height={400}
+            sizes="(max-width: 768px) 100vw, 360px"
+            unoptimized={isUnoptimized(imageUrl)}
             onError={(event) => {
               event.currentTarget.style.display = 'none'
 
