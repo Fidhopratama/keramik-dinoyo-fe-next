@@ -6,6 +6,7 @@ import ProductCard from './ProductCard'
 type Props = {
   products: Product[]
   loading: boolean
+  emptyMessage?: string
   deletingId: number | string | null
   onAdd: () => void
   onEdit: (product: Product) => void
@@ -15,6 +16,7 @@ type Props = {
 export default function ProductGrid({
   products,
   loading,
+  emptyMessage,
   deletingId,
   onAdd,
   onEdit,
@@ -31,12 +33,14 @@ export default function ProductGrid({
   if (products.length === 0) {
     return (
       <div className="pr-empty">
-        <strong>Belum ada produk</strong>
-        <p>Tambahkan produk pertama.</p>
-        <button type="button" className="pr-btn primary" onClick={onAdd}>
-          <Plus size={18} aria-hidden="true" />
-          Tambah Produk
-        </button>
+        <strong>{emptyMessage ? 'Produk tidak ditemukan' : 'Belum ada produk'}</strong>
+        <p>{emptyMessage || 'Tambahkan produk pertama.'}</p>
+        {!emptyMessage && (
+          <button type="button" className="pr-btn primary" onClick={onAdd}>
+            <Plus size={18} aria-hidden="true" />
+            Tambah Produk
+          </button>
+        )}
       </div>
     )
   }

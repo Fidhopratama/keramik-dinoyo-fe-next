@@ -1,10 +1,13 @@
 'use client'
 
-import { useState } from 'react'
+import { Suspense, useEffect, useMemo, useState } from 'react'
 import type { ChangeEvent, FormEvent } from 'react'
 
 import AdminLayout from '../../components/AdminLayout'
+import Pagination from '../../components/Pagination'
 import NoticeToast from '../../components/NoticeToast'
+import useListQuery from '../../hooks/useListQuery'
+import usePreferences from '../../hooks/usePreferences'
 import useNotice from '../../hooks/useNotice'
 import useWorkshops from '../../hooks/useWorkshops'
 import {
@@ -20,8 +23,12 @@ import WorkshopModal from './components/WorkshopModal'
 import WorkshopStyles from './components/WorkshopStyles'
 import WorkshopToolbar from './components/WorkshopToolbar'
 
-export default function Workshop() {
+function WorkshopPageContent() {
   const { notice, show: showNotice } = useNotice()
+  const listQuery = useListQuery()
+  const { page, setPage } = listQuery
+  const { prefs } = usePreferences()
+  const pageSize = Math.max(1, Number(prefs.perPage) || 10)
   const {
     workshops,
     loading,
@@ -42,8 +49,6 @@ export default function Workshop() {
   const [imageFile, setImageFile] = useState<File | null>(null)
   const [imagePreview, setImagePreview] = useState('')
   const [formError, setFormError] = useState('')
-  const [search, setSearch] = useState('')
-  const [statusFilter, setStatusFilter] = useState('all')
 
   const updateForm = (
     value:
@@ -133,7 +138,43 @@ export default function Workshop() {
     showNotice(result.ok ? 'success' : 'error', result.message)
   }
 
-  const filteredWorkshops = filterWorkshops(workshops, search, statusFilter)
+  const filteredWorkshops = useMemo(() => {
+    const filtered = filterWorkshops(
+      workshops,
+      listQuery.query,
+      listQuery.status,
+    )
+
+    if (
+      listQuery.sort === 'date-asc' ||
+      listQuery.sort === 'date-desc' ||
+      listQuery.sort === 'title-asc' ||
+      listQuery.sort === 'title-desc'
+    ) {
+      filtered.sort((left, right) => {
+        const isDateSort = listQuery.sort.startsWith('date')
+        const result = isDateSort
+          ? String(left.date || '').localeCompare(String(right.date || ''))
+          : String(left.title || '').localeCompare(
+              String(right.title || ''),
+              'id',
+            )
+        return listQuery.sort.endsWith('desc') ? -result : result
+      })
+    }
+
+    return filtered
+  }, [workshops, listQuery.query, listQuery.status, listQuery.sort])
+  const totalPages = Math.ceil(filteredWorkshops.length / pageSize)
+  const currentPage = Math.min(listQuery.page, Math.max(totalPages, 1))
+  const visibleWorkshops = filteredWorkshops.slice(
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize,
+  )
+
+  useEffect(() => {
+    if (page !== currentPage) setPage(currentPage)
+  }, [page, setPage, currentPage])
 
   if (loading) {
     return (
@@ -171,14 +212,16 @@ export default function Workshop() {
         <NoticeToast notice={notice} />
 
         <WorkshopToolbar
-          search={search}
-          setSearch={setSearch}
-          statusFilter={statusFilter}
-          setStatusFilter={setStatusFilter}
+          search={listQuery.query}
+          setSearch={listQuery.setQuery}
+          statusFilter={listQuery.status}
+          setStatusFilter={listQuery.setStatus}
+          sort={listQuery.sort}
+          setSort={listQuery.setSort}
         />
 
         <div className="workshop-grid">
-          {filteredWorkshops.length === 0 ? (
+          {visibleWorkshops.length === 0 ? (
             <div className="workshop-empty">
               <div className="workshop-empty-icon">{'\u25A3'}</div>
 
@@ -205,7 +248,7 @@ export default function Workshop() {
               )}
             </div>
           ) : (
-            filteredWorkshops.map((workshop) => {
+            visibleWorkshops.map((workshop) => {
               const originalIndex = workshops.findIndex(
                 (item) => item.id === workshop.id,
               )
@@ -224,6 +267,13 @@ export default function Workshop() {
             })
           )}
         </div>
+
+        <Pagination
+          page={currentPage}
+          pageSize={pageSize}
+          totalItems={filteredWorkshops.length}
+          onPageChange={listQuery.setPage}
+        />
 
         {showModal && (
           <WorkshopModal
@@ -244,5 +294,19 @@ export default function Workshop() {
         )}
       </div>
     </AdminLayout>
+  )
+}
+
+export default function WorkshopPageWithSuspense() {
+  return (
+    <Suspense
+      fallback={
+        <AdminLayout>
+          <div style={{ padding: 24, color: '#8b827b' }}>Memuat data kegiatan...</div>
+        </AdminLayout>
+      }
+    >
+      <WorkshopPageContent />
+    </Suspense>
   )
 }

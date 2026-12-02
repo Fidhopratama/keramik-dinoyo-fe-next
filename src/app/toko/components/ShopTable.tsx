@@ -9,6 +9,7 @@ interface ShopTableProps {
   shops: Shop[]
   deletingId: number | string | null
   highlightId?: string
+  emptyMessage?: string
   onEdit: (shop: Shop) => void
   onDelete: (shop: Shop) => void
   onAdd: () => void
@@ -18,6 +19,7 @@ export default function ShopTable({
   shops,
   deletingId,
   highlightId,
+  emptyMessage,
   onEdit,
   onDelete,
   onAdd,
@@ -26,12 +28,14 @@ export default function ShopTable({
     return (
       <div className="sh-empty">
         <Store size={36} aria-hidden="true" />
-        <strong>Belum ada data toko</strong>
-        <p>Tambahkan toko untuk mulai mengelola data.</p>
-        <button type="button" className="sh-btn primary" onClick={onAdd}>
-          <Plus size={18} aria-hidden="true" />
-          Tambah Toko
-        </button>
+        <strong>{emptyMessage ? 'Toko tidak ditemukan' : 'Belum ada data toko'}</strong>
+        <p>{emptyMessage || 'Tambahkan toko untuk mulai mengelola data.'}</p>
+        {!emptyMessage && (
+          <button type="button" className="sh-btn primary" onClick={onAdd}>
+            <Plus size={18} aria-hidden="true" />
+            Tambah Toko
+          </button>
+        )}
       </div>
     )
   }

@@ -5,6 +5,8 @@ type WorkshopToolbarProps = {
   setSearch: (value: string) => void
   statusFilter: string
   setStatusFilter: (value: string) => void
+  sort: string
+  setSort: (value: string) => void
 }
 
 export default function WorkshopToolbar({
@@ -12,6 +14,8 @@ export default function WorkshopToolbar({
   setSearch,
   statusFilter,
   setStatusFilter,
+  sort,
+  setSort,
 }: WorkshopToolbarProps) {
   return (
     <div className="workshop-toolbar">
@@ -36,6 +40,19 @@ export default function WorkshopToolbar({
         <option value="ongoing">Berlangsung</option>
         <option value="completed">Selesai</option>
         <option value="cancelled">Dibatalkan</option>
+      </select>
+
+      <select
+        className="workshop-filter"
+        value={sort}
+        onChange={(event) => setSort(event.target.value)}
+        aria-label="Urutkan kegiatan"
+      >
+        <option value="default">Urutan awal</option>
+        <option value="date-asc">Tanggal terdekat</option>
+        <option value="date-desc">Tanggal terjauh</option>
+        <option value="title-asc">Judul A-Z</option>
+        <option value="title-desc">Judul Z-A</option>
       </select>
     </div>
   )

@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 import {
   createProduct,
@@ -15,45 +15,78 @@ import type { ImageUploadPhase } from '../lib/imageUpload'
 import { buildProductPayload, getFormMessage } from '../lib/product'
 import type { Product, ProductForm, Shop } from '../types/product'
 
-export default function useProducts() {
+type ProductListQuery = {
+  query: string
+  status: string
+  sort: string
+  page: number
+  pageSize: number
+}
+
+export default function useProducts(listQuery: ProductListQuery) {
+  const { query, status, sort, page, pageSize } = listQuery
   const [products, setProducts] = useState<Product[]>([])
   const [shops, setShops] = useState<Shop[]>([])
+  const [totalProducts, setTotalProducts] = useState(0)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [deletingId, setDeletingId] = useState<number | string | null>(null)
   const [error, setError] = useState('')
-  const [search, setSearch] = useState('')
   const [imageUploadStatus, setImageUploadStatus] =
     useState<ImageUploadPhase>('idle')
   const [imageUploadProgress, setImageUploadProgress] = useState(0)
   const [imageUploadMessage, setImageUploadMessage] = useState('')
+  const requestId = useRef(0)
 
   const fetchData = useCallback(async () => {
+    const currentRequestId = ++requestId.current
+
     try {
       setLoading(true)
       setError('')
 
       const [productsResponse, shopsResponse] = await Promise.all([
-        getProducts({ search: search || undefined }),
+        getProducts({
+          page,
+          limit: pageSize,
+          search: query || undefined,
+          status: status === 'all' ? undefined : status,
+        }),
         getShops(),
       ])
 
-      setProducts(
-        productsResponse.data?.data?.data || productsResponse.data?.data || [],
+      if (currentRequestId !== requestId.current) return
+
+      const responseProducts =
+        productsResponse.data?.data?.data || productsResponse.data?.data || []
+      const sortedProducts = Array.isArray(responseProducts)
+        ? [...responseProducts]
+        : []
+
+      if (sort === 'name-asc' || sort === 'name-desc') {
+        sortedProducts.sort((left, right) => {
+          const result = left.name.localeCompare(right.name, 'id')
+          return sort === 'name-asc' ? result : -result
+        })
+      }
+
+      setProducts(sortedProducts)
+      setTotalProducts(
+        productsResponse.data?.pagination?.total ?? sortedProducts.length,
       )
       setShops(shopsResponse.data?.data || [])
     } catch (err) {
+      if (currentRequestId !== requestId.current) return
       console.error(err)
       setError(getMessage(err, 'Gagal mengambil data produk.'))
     } finally {
-      setLoading(false)
+      if (currentRequestId === requestId.current) setLoading(false)
     }
-  }, [search])
+  }, [page, pageSize, query, sort, status])
 
   useEffect(() => {
-    fetchData()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+    void fetchData()
+  }, [fetchData])
 
   // Mengembalikan pesan error, atau teks kosong kalau berhasil.
   const save = async (form: ProductForm, editing: Product | null) => {
@@ -121,6 +154,7 @@ export default function useProducts() {
   return {
     products,
     shops,
+    totalProducts,
     loading,
     saving,
     deletingId,
@@ -128,8 +162,6 @@ export default function useProducts() {
     imageUploadStatus,
     imageUploadProgress,
     imageUploadMessage,
-    search,
-    setSearch,
     fetchData,
     save,
     remove,

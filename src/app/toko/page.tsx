@@ -1,11 +1,14 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useMemo, useState } from 'react'
 import type { ChangeEvent, FormEvent } from 'react'
 import { Plus } from 'lucide-react'
 
 import AdminLayout from '../../components/AdminLayout'
+import Pagination from '../../components/Pagination'
 import useShops from '../../hooks/useShops'
+import useListQuery from '../../hooks/useListQuery'
+import usePreferences from '../../hooks/usePreferences'
 import {
   emptyForm,
   formFromShop,
@@ -15,8 +18,9 @@ import type { Shop, ShopFormData } from '../../types/shop'
 import ShopModal from './components/ShopModal'
 import ShopStyles from './components/ShopStyles'
 import ShopTable from './components/ShopTable'
+import ShopToolbar from './components/ShopToolbar'
 
-export default function TokoPage() {
+function TokoPageContent() {
   const {
     shops,
     loading,
@@ -32,12 +36,63 @@ export default function TokoPage() {
     save,
     remove,
   } = useShops()
+  const {
+    query,
+    status,
+    sort,
+    page,
+    setQuery,
+    setStatus,
+    setSort,
+    setPage,
+    removeParam,
+  } = useListQuery()
+  const { prefs } = usePreferences()
+  const pageSize = Math.max(1, Number(prefs.perPage) || 10)
 
   const [showForm, setShowForm] = useState(false)
   const [editingShop, setEditingShop] = useState<Shop | null>(null)
   const [form, setForm] = useState<ShopFormData>({ ...emptyForm })
   const [highlightId, setHighlightId] = useState('')
   const [selectedAddress, setSelectedAddress] = useState('')
+  const filteredShops = useMemo(() => {
+    const normalizedQuery = query.trim().toLocaleLowerCase()
+    const filtered = shops.filter((shop) => {
+      const matchesQuery =
+        !normalizedQuery ||
+        [shop.name, shop.address, shop.description]
+          .filter(Boolean)
+          .some((value) => value!.toLocaleLowerCase().includes(normalizedQuery))
+      const active =
+        shop.is_active === true ||
+        shop.is_active === 1 ||
+        shop.is_active === '1' ||
+        shop.is_active === 'true'
+      const matchesStatus =
+        status === 'all' || (status === 'active' ? active : !active)
+
+      return matchesQuery && matchesStatus
+    })
+
+    if (sort === 'name-asc' || sort === 'name-desc') {
+      filtered.sort((left, right) => {
+        const result = (left.name || '').localeCompare(right.name || '', 'id')
+        return sort === 'name-asc' ? result : -result
+      })
+    }
+
+    return filtered
+  }, [shops, query, status, sort])
+  const totalPages = Math.ceil(filteredShops.length / pageSize)
+  const currentPage = Math.min(page, Math.max(totalPages, 1))
+  const visibleShops = filteredShops.slice(
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize,
+  )
+
+  useEffect(() => {
+    if (page !== currentPage) setPage(currentPage)
+  }, [page, currentPage, setPage])
 
   function openAddForm() {
     setEditingShop(null)
@@ -67,18 +122,26 @@ export default function TokoPage() {
     setError('')
   }
 
-  // Dari dashboard: /toko?shop=ID menyorot dan menggulung ke kartu toko itu.
+  // Dari dashboard: /toko?shop=ID menyorot toko tanpa menghapus filter URL lain.
   useEffect(() => {
     if (loading || shops.length === 0) return
 
     const id = new URLSearchParams(window.location.search).get('shop')
     if (!id) return
 
-    const target = shops.find((item) => String(item.id) === id)
+    const targetIndex = filteredShops.findIndex((item) => String(item.id) === id)
+    if (targetIndex < 0) {
+      removeParam('shop')
+      return
+    }
 
-    window.history.replaceState(null, '', window.location.pathname)
+    const targetPage = Math.floor(targetIndex / pageSize) + 1
+    if (page !== targetPage) {
+      setPage(targetPage)
+      return
+    }
 
-    if (!target) return
+    const target = filteredShops[targetIndex]
 
     setHighlightId(String(target.id))
 
@@ -88,10 +151,11 @@ export default function TokoPage() {
         ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
     }, 150)
 
+    removeParam('shop')
     const timer = window.setTimeout(() => setHighlightId(''), 4000)
 
     return () => window.clearTimeout(timer)
-  }, [loading, shops])
+  }, [loading, filteredShops, shops.length, page, pageSize, setPage, removeParam])
 
   function handleChange(
     event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
@@ -181,16 +245,34 @@ export default function TokoPage() {
 
         {error && !showForm && <div className="sh-alert error">{error}</div>}
 
+        <ShopToolbar
+          query={query}
+          status={status}
+          sort={sort}
+          onQueryChange={setQuery}
+          onStatusChange={setStatus}
+          onSortChange={setSort}
+        />
+
         {loading ? (
           <div className="sh-loading">Memuat data toko...</div>
         ) : (
           <ShopTable
-            shops={shops}
+            shops={visibleShops}
             deletingId={deletingId}
             highlightId={highlightId}
+            emptyMessage={shops.length > 0 ? 'Coba ubah kata kunci atau filter status.' : undefined}
             onEdit={openEditForm}
             onDelete={handleDelete}
             onAdd={openAddForm}
+          />
+        )}
+        {!loading && (
+          <Pagination
+            page={currentPage}
+            pageSize={pageSize}
+            totalItems={filteredShops.length}
+            onPageChange={setPage}
           />
         )}
 
@@ -212,5 +294,19 @@ export default function TokoPage() {
         />
       </div>
     </AdminLayout>
+  )
+}
+
+export default function TokoPage() {
+  return (
+    <Suspense
+      fallback={
+        <AdminLayout>
+          <div style={{ padding: 24, color: '#8b827b' }}>Memuat data toko...</div>
+        </AdminLayout>
+      }
+    >
+      <TokoPageContent />
+    </Suspense>
   )
 }

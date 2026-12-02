@@ -1,10 +1,13 @@
 'use client'
 
-import { useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import type { ChangeEvent, FormEvent } from 'react'
 
 import AdminLayout from '../../components/AdminLayout'
+import Pagination from '../../components/Pagination'
 import useProducts from '../../hooks/useProducts'
+import useListQuery from '../../hooks/useListQuery'
+import usePreferences from '../../hooks/usePreferences'
 import {
   formFromProduct,
   initialForm,
@@ -18,10 +21,15 @@ import ProductHeader from './components/ProductHeader'
 import ProductStyles from './components/ProductStyles'
 import ProductToolbar from './components/ProductToolbar'
 
-export default function ProdukPage() {
+function ProdukPageContent() {
+  const listQuery = useListQuery()
+  const { page, setPage } = listQuery
+  const { prefs } = usePreferences()
+  const pageSize = Math.max(1, Number(prefs.perPage) || 10)
   const {
     products,
     shops,
+    totalProducts,
     loading,
     saving,
     deletingId,
@@ -29,12 +37,23 @@ export default function ProdukPage() {
     imageUploadStatus,
     imageUploadProgress,
     imageUploadMessage,
-    search,
-    setSearch,
     fetchData,
     save,
     remove,
-  } = useProducts()
+  } = useProducts({
+    query: listQuery.query,
+    status: listQuery.status,
+    sort: listQuery.sort,
+    page: listQuery.page,
+    pageSize,
+  })
+
+  const totalPages = Math.ceil(totalProducts / pageSize)
+  const currentPage = Math.min(listQuery.page, Math.max(totalPages, 1))
+
+  useEffect(() => {
+    if (page !== currentPage) setPage(currentPage)
+  }, [page, setPage, currentPage])
 
   const [showForm, setShowForm] = useState(false)
   const [editing, setEditing] = useState<Product | null>(null)
@@ -119,18 +138,39 @@ export default function ProdukPage() {
       <div className="pr">
         <ProductHeader onAdd={openAddForm} />
 
-        <ProductToolbar value={search} onChange={setSearch} onSearch={fetchData} />
+        <ProductToolbar
+          value={listQuery.query}
+          status={listQuery.status}
+          sort={listQuery.sort}
+          onChange={listQuery.setQuery}
+          onStatusChange={listQuery.setStatus}
+          onSortChange={listQuery.setSort}
+          onSearch={fetchData}
+        />
 
         {error && <div className="pr-error">{error}</div>}
 
         <ProductGrid
           products={products}
           loading={loading}
+          emptyMessage={
+            totalProducts > 0 || listQuery.query || listQuery.status !== 'all'
+              ? 'Coba ubah kata kunci atau filter status.'
+              : undefined
+          }
           deletingId={deletingId}
           onAdd={openAddForm}
           onEdit={openEditForm}
           onDelete={setDeleteTarget}
         />
+        {!loading && (
+          <Pagination
+            page={currentPage}
+            pageSize={pageSize}
+            totalItems={totalProducts}
+            onPageChange={listQuery.setPage}
+          />
+        )}
 
         {showForm && (
           <ProductFormModal
@@ -159,5 +199,19 @@ export default function ProdukPage() {
         )}
       </div>
     </AdminLayout>
+  )
+}
+
+export default function ProdukPageWithSuspense() {
+  return (
+    <Suspense
+      fallback={
+        <AdminLayout>
+          <div style={{ padding: 24, color: '#8b827b' }}>Memuat data produk...</div>
+        </AdminLayout>
+      }
+    >
+      <ProdukPageContent />
+    </Suspense>
   )
 }

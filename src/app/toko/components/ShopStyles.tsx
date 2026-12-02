@@ -17,6 +17,11 @@ const css = `
 .sh-alert.success { background: #e8f5ec; color: #237a45; }
 .sh-alert.error { background: #fdecec; color: #b42318; }
 .sh-loading { padding: 40px 20px; color: #8b827b; text-align: center; }
+.sh-list-toolbar { display: flex; flex-wrap: wrap; gap: 10px; }
+.sh-list-search { display: flex; flex: 1 1 280px; align-items: center; gap: 10px; min-width: 220px; height: 44px; padding: 0 14px; border: 1px solid #ece6df; border-radius: 12px; background: #fff; color: #a59c95; }
+.sh-list-search:focus-within { border-color: #c9562e; box-shadow: 0 0 0 3px rgba(201, 86, 46, 0.12); }
+.sh-list-search input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: #25211e; font-family: inherit; font-size: 14px; }
+.sh-list-select { min-width: 150px; height: 44px; padding: 0 12px; border: 1px solid #ece6df; border-radius: 12px; background: #fff; color: #4a423d; font-family: inherit; font-size: 14px; }
 .sh-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 260px; padding: 40px 20px; border: 1px solid #ece6df; border-radius: 20px; background: #fff; color: #a59c95; text-align: center; }
 .sh-empty strong { color: #4a423d; font-size: 18px; font-weight: 600; }
 .sh-empty p { margin: 0 0 6px; font-size: 14px; }
