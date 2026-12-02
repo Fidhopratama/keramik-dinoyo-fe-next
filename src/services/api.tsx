@@ -1,11 +1,9 @@
 import axios from 'axios'
 
+import { API_BASE_URL } from '../lib/config'
+
 const api = axios.create({
-  baseURL:
-    process.env.NEXT_PUBLIC_API_URL ||
-    (process.env.NODE_ENV === 'development'
-      ? 'http://127.0.0.1:5050/api'
-      : 'https://keramik-dinoyo-be-express-production.up.railway.app/api'),
+  baseURL: API_BASE_URL,
   headers: {
     Accept: 'application/json',
   },

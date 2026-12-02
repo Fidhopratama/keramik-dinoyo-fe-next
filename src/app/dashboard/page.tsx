@@ -14,13 +14,8 @@ import {
 } from 'lucide-react'
 
 import AdminLayout from '../../components/AdminLayout'
+import { API_ORIGIN as API_URL } from '../../lib/config'
 import api, { getShops } from '../../services/api'
-
-const API_URL =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/api\/?$/, '') ||
-  (process.env.NODE_ENV === 'development'
-    ? 'http://127.0.0.1:5050'
-    : 'https://keramik-dinoyo-be-express-production.up.railway.app')
 
 const localShopImages: Record<string, string> = {
   'Keramik Brawijaya': '/images/keramik-brawijaya.jpg',
