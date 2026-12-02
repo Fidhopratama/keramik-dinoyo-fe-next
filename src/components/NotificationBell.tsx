@@ -41,7 +41,8 @@ type Props = {
 }
 
 export default function NotificationBell({ onNavigate, onOpenSettings }: Props) {
-  const { visible, unread, readIds, prefsOn, markRead, refreshPrefs } = useNotifications()
+  const { visible, unread, readIds, loading, prefsOn, markRead, refreshPrefs } =
+    useNotifications()
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
 
@@ -115,6 +116,8 @@ export default function NotificationBell({ onNavigate, onOpenSettings }: Props) 
           <div className="nb-list">
             {!prefsOn ? (
               <div className="nb-empty">Notifikasi dimatikan di Pengaturan.</div>
+            ) : loading ? (
+              <div className="nb-empty" role="status">Memuat notifikasi...</div>
             ) : visible.length === 0 ? (
               <div className="nb-empty">Belum ada aktivitas baru dalam 14 hari terakhir.</div>
             ) : (

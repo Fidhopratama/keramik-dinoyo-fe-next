@@ -15,8 +15,28 @@ const securityHeaders = [
   },
 ]
 
+// Host gambar yang boleh dioptimalkan oleh next/image:
+// Cloudinary dan server API (kalau memakai https).
+const apiUrl = (() => {
+  try {
+    return new URL(
+      process.env.NEXT_PUBLIC_API_URL ||
+        'https://keramik-dinoyo-be-express-production.up.railway.app/api',
+    )
+  } catch {
+    return null
+  }
+})()
+
+const remotePatterns = [{ protocol: 'https', hostname: 'res.cloudinary.com' }]
+
+if (apiUrl && apiUrl.protocol === 'https:') {
+  remotePatterns.push({ protocol: 'https', hostname: apiUrl.hostname })
+}
+
 const nextConfig = {
   poweredByHeader: false,
+  images: { remotePatterns },
   async headers() {
     return [
       {

@@ -1,8 +1,10 @@
 'use client'
 
 import { useState } from 'react'
+import Image from 'next/image'
 import { MapPin, Pencil, Store, Trash2 } from 'lucide-react'
 
+import { isUnoptimized } from '../../../lib/image'
 import { getShopImage, isShopActive } from '../../../lib/shop'
 import type { Shop } from '../../../types/shop'
 
@@ -50,7 +52,15 @@ export default function ShopCard({
     >
       <div className="sh-img">
         {image && !failed ? (
-          <img src={image} alt={shop.name} onError={() => setFailed(true)} />
+          <Image
+            src={image}
+            alt={shop.name}
+            width={640}
+            height={400}
+            sizes="(max-width: 768px) 100vw, 360px"
+            unoptimized={isUnoptimized(image)}
+            onError={() => setFailed(true)}
+          />
         ) : (
           <Store size={40} aria-hidden="true" />
         )}

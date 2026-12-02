@@ -1,5 +1,7 @@
 'use client'
 
+import Image from 'next/image'
+
 import useLogin from '../../../hooks/useLogin'
 
 export default function LoginForm() {
@@ -25,9 +27,9 @@ export default function LoginForm() {
             padding: 12,
           }}
         >
-          <img
+          <Image
             src="/images/logodinoyo.png"
-            alt="Logo Keramik Dinoyo"
+            alt="Logo Keramik Dinoyo" width={117} height={117} priority
             style={{ width: '100%', height: '100%', objectFit: 'contain' }}
           />
         </div>

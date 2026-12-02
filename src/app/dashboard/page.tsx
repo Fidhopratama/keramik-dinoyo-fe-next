@@ -2,6 +2,7 @@
 
 
 import { useEffect, useRef, useState } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 import {
   ArrowRight,
@@ -15,6 +16,7 @@ import {
 
 import AdminLayout from '../../components/AdminLayout'
 import { API_ORIGIN as API_URL } from '../../lib/config'
+import { isUnoptimized } from '../../lib/image'
 import api, { getShops } from '../../services/api'
 
 const localShopImages: Record<string, string> = {
@@ -74,9 +76,13 @@ function ShopThumb({ image, name }: { image?: string | null; name?: string }) {
   return (
     <div className="d-thumb">
       {src ? (
-        <img
+        <Image
           src={src}
           alt={name || 'Toko keramik'}
+          width={128}
+          height={128}
+          sizes="64px"
+          unoptimized={isUnoptimized(src)}
           onError={() => setStage((v) => v + 1)}
         />
       ) : (

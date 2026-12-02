@@ -29,7 +29,7 @@ export default function ProfilPage() {
           </div>
         )}
 
-        <ProfileSummary profile={profile} />
+        <ProfileSummary profile={profile} loading={loading} />
         <ProfileForm
           profile={profile}
           loading={loading}
