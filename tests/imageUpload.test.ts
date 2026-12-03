@@ -188,6 +188,7 @@ test('CRUD payload builders forward the Cloudinary URL as image', () => {
       title: 'Workshop',
       description: '',
       instructor: '',
+      whatsapp: '',
       date: '2026-12-01',
       start_time: '09:00',
       end_time: '12:00',
