@@ -11,6 +11,7 @@ import {
   Shapes,
   Sparkles,
   Store,
+  Users,
 } from 'lucide-react'
 
 import AdminLayout from '../../components/AdminLayout'
@@ -76,7 +77,7 @@ const css = `
 .d-title { margin: 0; font-size: 30px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; }
 .d-sub { margin: 6px 0 0; color: #8b827b; font-size: 15px; }
 .d-date { display: inline-flex; align-items: center; gap: 10px; padding: 11px 16px; border: 1px solid #ece6df; border-radius: 12px; background: #fff; color: #4a423d; font-size: 15px; white-space: nowrap; }
-.d-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.d-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
 .d-stat { display: flex; flex-direction: column; padding: 22px 24px; border: 1px solid #ece6df; border-radius: 20px; background: #fff; color: inherit; text-decoration: none; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
 .d-stat:hover { border-color: #e3c3ab; box-shadow: 0 6px 18px rgba(46, 39, 34, 0.06); }
 .d-stat-top { display: flex; align-items: center; justify-content: space-between; }
@@ -208,6 +209,7 @@ function Dashboard() {
     { title: 'Total Toko', note: 'Toko aktif', href: '/toko', value: s.total_shops ?? s.shops ?? shops.length, trend: trendLabel(s.total_shops_growth), Icon: Store },
     { title: 'Total Produk', note: 'Produk terdaftar', href: '/produk', value: s.total_products ?? s.products ?? 0, trend: trendLabel(s.total_products_growth), Icon: Sparkles },
     { title: 'Workshop', note: 'Workshop tersedia', href: '/workshop', value: s.total_workshops ?? s.workshops ?? 0, trend: trendLabel(s.total_workshops_growth), Icon: Shapes },
+    { title: 'Total Pengguna', note: 'Seluruh pengguna terdaftar', value: s.total_users, Icon: Users },
   ]
 
   const today = now.toLocaleDateString('id-ID', {
@@ -234,17 +236,25 @@ function Dashboard() {
         </div>
 
         <div className="d-stats">
-          {cards.map(({ title, note, href, value, trend, Icon }) => (
-            <Link href={href} className="d-stat" key={title}>
-              <div className="d-stat-top">
-                <div className="d-stat-icon"><Icon size={22} aria-hidden="true" /></div>
-                {trend && <span className="d-trend">{trend}</span>}
-              </div>
-              <strong className="d-stat-value">{value}</strong>
-              <span className="d-stat-title">{title}</span>
-              <span className="d-stat-note">{note}</span>
-            </Link>
-          ))}
+          {cards.map(({ title, note, href, value, trend, Icon }) => {
+            const content = (
+              <>
+                <div className="d-stat-top">
+                  <div className="d-stat-icon"><Icon size={22} aria-hidden="true" /></div>
+                  {trend && <span className="d-trend">{trend}</span>}
+                </div>
+                <strong className="d-stat-value">{value}</strong>
+                <span className="d-stat-title">{title}</span>
+                <span className="d-stat-note">{note}</span>
+              </>
+            )
+
+            return href ? (
+              <Link href={href} className="d-stat" key={title}>{content}</Link>
+            ) : (
+              <div className="d-stat" key={title}>{content}</div>
+            )
+          })}
         </div>
 
         <div className="d-grid">
