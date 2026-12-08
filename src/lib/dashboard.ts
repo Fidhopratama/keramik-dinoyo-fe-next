@@ -1,5 +1,4 @@
 import { API_ORIGIN } from './common'
-import type { ActivityItem } from '../types/dashboard'
 
 export const localShopImages: Record<string, string> = {
   'Keramik Brawijaya': '/images/keramik-brawijaya.jpg',
@@ -31,19 +30,5 @@ export function monthLabel(value: string) {
   const d = new Date(`${value}-01T00:00:00`)
   if (Number.isNaN(d.getTime())) return String(value)
   return d.toLocaleDateString('id-ID', { month: 'short' })
-}
-
-// Data contoh grafik, dipakai kalau BE belum mengirim `monthly_activity`.
-export function makeSampleActivity(): ActivityItem[] {
-  const values = [8, 14, 10, 16, 12, 18, 15, 21, 19, 26, 23, 30]
-
-  return values.map((value, i) => {
-    const d = new Date()
-    d.setDate(1)
-    d.setMonth(d.getMonth() - (values.length - 1 - i))
-    const month = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
-
-    return { month, value }
-  })
 }
 

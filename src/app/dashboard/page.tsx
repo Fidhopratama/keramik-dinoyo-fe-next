@@ -1,13 +1,12 @@
 'use client'
 
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import {
   ArrowRight,
   CalendarDays,
-  ChevronDown,
   ChevronRight,
   Shapes,
   Sparkles,
@@ -17,6 +16,7 @@ import {
 import AdminLayout from '../../components/AdminLayout'
 import { API_ORIGIN as API_URL } from '../../lib/config'
 import { isUnoptimized } from '../../lib/image'
+import ActivityChart from './components/ActivityChart'
 import api, { getShops } from '../../services/api'
 
 const localShopImages: Record<string, string> = {
@@ -35,28 +35,6 @@ function getShopImageUrl(image?: string | null) {
   if (value.startsWith('/shops/')) return `${API_URL}/uploads${value}`
   if (value.startsWith('shops/')) return `${API_URL}/uploads/${value}`
   return `${API_URL}/uploads/shops/${value}`
-}
-
-// Data contoh grafik, dipakai kalau BE belum mengirim `monthly_activity`.
-const sampleValues = [8, 14, 10, 16, 12, 18, 15, 21, 19, 26, 23, 30]
-const sampleActivity = sampleValues.map((value, i) => {
-  const d = new Date()
-  d.setDate(1)
-  d.setMonth(d.getMonth() - (11 - i))
-  const month = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
-  return { month, value }
-})
-
-const periods = [
-  { value: 3, label: '3 Bulan' },
-  { value: 6, label: '6 Bulan' },
-  { value: 12, label: '12 Bulan' },
-]
-
-function monthLabel(value: string) {
-  const d = new Date(`${value}-01T00:00:00`)
-  if (Number.isNaN(d.getTime())) return String(value)
-  return d.toLocaleDateString('id-ID', { month: 'short' })
 }
 
 // Badge persen hanya tampil kalau BE mengirim angkanya.
@@ -112,15 +90,10 @@ const css = `
 .d-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
 .d-card-head h3 { margin: 0; font-size: 20px; font-weight: 700; }
 .d-card-head p { margin: 6px 0 0; color: #8b827b; font-size: 15px; }
-.d-card-head p.d-sample { color: #b45309; font-size: 13px; }
 .d-link { display: inline-flex; align-items: center; gap: 6px; color: #d27a45; font-size: 15px; font-weight: 500; text-decoration: none; }
 .d-link:hover { text-decoration: underline; }
 .d-period { position: relative; }
-.d-period-btn { display: inline-flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 120px; padding: 9px 14px; border: 1px solid #ece6df; border-radius: 10px; background: #fff; color: #4a423d; font-size: 14px; cursor: pointer; }
-.d-period-btn:hover { background: #faf8f6; }
-.d-period-menu { position: absolute; z-index: 20; right: 0; top: calc(100% + 6px); min-width: 140px; padding: 6px; border: 1px solid #ece6df; border-radius: 12px; background: #fff; box-shadow: 0 10px 24px rgba(46, 39, 34, 0.1); }
-.d-period-menu button { display: block; width: 100%; padding: 9px 12px; border: 0; border-radius: 8px; background: transparent; color: #4a423d; text-align: left; font-size: 14px; cursor: pointer; }
-.d-period-menu button:hover, .d-period-menu button.active { background: #fbeee4; color: #c4693a; }
+.d-period-label { display: inline-flex; align-items: center; justify-content: center; min-width: 120px; padding: 9px 14px; border: 1px solid #ece6df; border-radius: 10px; background: #fff; color: #4a423d; font-size: 14px; }
 .d-chart { display: flex; gap: 14px; height: 270px; margin-top: 28px; }
 .d-chart-y { display: flex; flex-direction: column; justify-content: space-between; padding-bottom: 28px; min-width: 24px; color: #a59c95; font-size: 13px; text-align: right; }
 .d-chart-area { position: relative; flex: 1; min-width: 0; }
@@ -148,6 +121,10 @@ const css = `
 .d-pill.off { border: 1px solid #e5dfd9; background: #f3efeb; color: #7d746d; }
 .d-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 120px; color: #a59c95; }
 .d-empty p { margin: 0; font-size: 14px; }
+.d-chart-state { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 270px; margin-top: 28px; color: #8b827b; font-size: 14px; text-align: center; }
+.d-chart-state p { margin: 0; }
+.d-chart-retry { padding: 8px 14px; border: 1px solid #ece6df; border-radius: 10px; background: #fff; color: #c4693a; cursor: pointer; }
+.d-chart-retry:hover { background: #fdfbf9; }
 @media (max-width: 1150px) { .d-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .d-grid { grid-template-columns: 1fr; } }
 @media (max-width: 700px) { .d-head { flex-direction: column; } .d-stats { grid-template-columns: 1fr; } .d-card-head { flex-direction: column; } }
 `
@@ -157,10 +134,7 @@ function Dashboard() {
   const [shops, setShops] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [period, setPeriod] = useState(6)
-  const [open, setOpen] = useState(false)
   const [now, setNow] = useState(() => new Date())
-  const menuRef = useRef<HTMLDivElement>(null)
 
   // Tanggal ikut berganti otomatis saat lewat tengah malam.
   useEffect(() => {
@@ -208,23 +182,6 @@ function Dashboard() {
     }
   }, [])
 
-  useEffect(() => {
-    const onClick = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        setOpen(false)
-      }
-    }
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false)
-    }
-    document.addEventListener('mousedown', onClick)
-    document.addEventListener('keydown', onKey)
-    return () => {
-      document.removeEventListener('mousedown', onClick)
-      document.removeEventListener('keydown', onKey)
-    }
-  }, [])
-
   if (loading) {
     return (
       <AdminLayout>
@@ -253,21 +210,6 @@ function Dashboard() {
     { title: 'Workshop', note: 'Workshop tersedia', href: '/workshop', value: s.total_workshops ?? s.workshops ?? 0, trend: trendLabel(s.total_workshops_growth), Icon: Shapes },
   ]
 
-  const apiActivity = dashboard?.monthly_activity
-  const hasReal = Array.isArray(apiActivity) && apiActivity.length > 0
-  const source: { month: string; value: number }[] = hasReal ? apiActivity : sampleActivity
-
-  const sliced = source.slice(-period)
-  const maxValue = Math.max(...sliced.map((i) => Number(i.value) || 0), 1)
-  const niceMax = Math.ceil(maxValue / 4) * 4
-  const yTicks = [1, 0.75, 0.5, 0.25, 0].map((r) => Math.round(niceMax * r))
-  const bars = sliced.map((i) => ({
-    label: monthLabel(i.month),
-    value: Number(i.value) || 0,
-    height: Math.round(((Number(i.value) || 0) / niceMax) * 100),
-  }))
-  const periodLabel = periods.find((p) => p.value === period)?.label || '6 Bulan'
-
   const today = now.toLocaleDateString('id-ID', {
     weekday: 'long',
     day: 'numeric',
@@ -282,7 +224,7 @@ function Dashboard() {
       <div className="d">
         <div className="d-head">
           <div>
-            <h2 className="d-title">Overview</h2>
+            <h2 className="d-title">Ringkasan</h2>
             <p className="d-sub">Pantau aktivitas Kampung Keramik Dinoyo.</p>
           </div>
           <div className="d-date">
@@ -306,56 +248,7 @@ function Dashboard() {
         </div>
 
         <div className="d-grid">
-          <section className="d-card">
-            <div className="d-card-head">
-              <div>
-                <h3>Aktivitas Toko</h3>
-                <p>Data toko dalam beberapa bulan terakhir</p>
-                {!hasReal && <p className="d-sample">Menampilkan data contoh.</p>}
-              </div>
-
-              <div className="d-period" ref={menuRef}>
-                <button type="button" className="d-period-btn" onClick={() => setOpen((v) => !v)} aria-expanded={open}>
-                  <span>{periodLabel}</span>
-                  <ChevronDown size={16} aria-hidden="true" />
-                </button>
-                {open && (
-                  <div className="d-period-menu">
-                    {periods.map((p) => (
-                      <button
-                        key={p.value}
-                        type="button"
-                        className={p.value === period ? 'active' : ''}
-                        onClick={() => { setPeriod(p.value); setOpen(false) }}
-                      >
-                        {p.label}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <div className="d-chart">
-              <div className="d-chart-y">
-                {yTicks.map((t, i) => <span key={`${t}-${i}`}>{t}</span>)}
-              </div>
-              <div className="d-chart-area">
-                <div className="d-chart-grid"><span /><span /><span /><span /><span /></div>
-                <div className="d-bars" style={{ gridTemplateColumns: `repeat(${bars.length || 1}, minmax(0, 1fr))` }}>
-                  {bars.map((b, i) => (
-                    <div className="d-bar-item" key={`${b.label}-${i}`}>
-                      <div className="d-bar-wrap">
-                        <div className="d-bar" style={{ height: `${b.height}%` }} title={`${b.label}: ${b.value}`} />
-                      </div>
-                      <span>{b.label}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </section>
-
+          <ActivityChart />
         </div>
 
         <section className="d-card">

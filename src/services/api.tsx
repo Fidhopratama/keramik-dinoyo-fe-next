@@ -43,6 +43,9 @@ export const getMe = () =>
 export const getDashboard = () =>
   api.get('/dashboard')
 
+export const getMonthlyUserRegistrations = () =>
+  api.get('/dashboard/user-growth')
+
 // Shops
 export const getShops = () =>
   api.get('/shops')

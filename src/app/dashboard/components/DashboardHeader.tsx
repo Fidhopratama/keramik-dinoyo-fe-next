@@ -22,7 +22,7 @@ export default function DashboardHeader() {
   return (
     <div className="d-head">
       <div>
-        <h2 className="d-title">Overview</h2>
+        <h2 className="d-title">Ringkasan</h2>
         <p className="d-sub">Pantau aktivitas Kampung Keramik Dinoyo.</p>
       </div>
 
